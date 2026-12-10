@@ -1,0 +1,12 @@
+<resources>
+    <color name="accent">#AAB7FF</color>
+    <color name="primary">#B9C3FF</color>
+    <color name="on_primary">#14256F</color>
+    <color name="accent_container">#2B3674</color>
+    <color name="on_accent_container">#E0E5FF</color>
+    <color name="surface">#1C2133</color>
+    <color name="canvas">#131726</color>
+    <color name="on_surface">#EDF0FF</color>
+    <color name="on_surface_variant">#B7BED8</color>
+    <color name="outline">#919AB7</color>
+</resources>

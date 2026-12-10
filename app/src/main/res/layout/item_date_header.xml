@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="8dp">
+
+    <TextView
+        android:id="@+id/dateLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_input"
+        android:backgroundTint="@color/accent_container"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="5dp"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="@color/on_accent_container" />
+</FrameLayout>
