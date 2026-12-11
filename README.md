@@ -1,19 +1,42 @@
-# Sudosym for Android
-
-## Backend configuration
-
-Copy `.env.example` to `.env` in the project root. Set `BACKEND_DEBUG_URL`
-and `BACKEND_RELEASE_URL` to the backend URLs for your builds. Use a base URL
-with a scheme and host, optionally a port, without a path or credentials.
-Use HTTPS for a remote backend. HTTP is permitted only for the host explicitly
-configured for that build.
-
-For an emulator using a backend on your development machine, use
-`BACKEND_DEBUG_URL=http://localhost:8000` and run `adb reverse tcp:8000 tcp:8000`
-for each emulator (use `adb -s <device>` if several are connected). The debug
-build defaults to this local URL. Release builds require `BACKEND_RELEASE_URL`.
-CI can supply either setting as an environment variable; these take precedence
-over `.env`.
-
-`.env` and generated build files are ignored by Git. The backend URL is embedded
-in the resulting APK, so this configuration does not hide it from APK recipients.
+Sudosym
+Sudosym — мессенджер для общения в реальном времени: Android-клиент и собственный сервер на FastAPI. Пользователь регистрируется, создаёт чаты, приглашает участников по имени и переписывается без перезагрузки экрана. Отдельно можно создавать ботов: у каждого бота есть свой токен и личный диалог, через который с ним можно общаться.
+Возможности
+- Регистрация и вход, сохранение сессии между запусками приложения.
+- Список чатов, который сам обновляется: новый чат от приглашения появляется без ручного обновления.
+- Обмен сообщениями в реальном времени через WebSocket.
+- История сообщений с подгрузкой последних страниц и догоном пропущенного после переподключения.
+- Редактирование и удаление своих сообщений, пометка «изменено», время отправки и разделители по датам.
+- Добавление участника в чат по имени пользователя.
+- Управление ботами: создание, список своих ботов, просмотр токена по запросу.
+- Личный чат с каждым ботом прямо в общем списке чатов; бот отвечает через собственное WebSocket-подключение.
+- Тёмная и светлая темы, оформление в стиле Material 3.
+- Экран «О приложении».
+Технологии
+Android-клиент
+- Kotlin, Android SDK (minSdk 24, targetSdk 37)
+- Material 3, View Binding, RecyclerView
+- Retrofit + OkHttp + Gson, WebSocket через OkHttp
+- Kotlin Coroutines, Lifecycle
+- Шифрование токена сессии через Android Keystore (AES/GCM)
+- Адрес сервера задаётся через .env для debug и release сборок
+Сервер
+- Python 3.14, FastAPI, Uvicorn
+- SQLModel + SQLAlchemy, PostgreSQL 16, asyncpg
+- WebSocket-менеджер подключений с рассылкой событий created / updated / deleted
+- Токены пользователей хранятся в виде хешей; у ботов отдельные секретные токены
+- Docker Compose для запуска сервера и базы данных
+Структура проекта
+sudosym2/                  Android-приложение
+  app/src/main/java/...    экраны, сеть, сокет, хранение сессии
+  app/src/main/res/        разметка, стили, строки
+sudosym/                   сервер
+  src/main.py              API, WebSocket, модели, работа с БД
+  docker-compose.yaml      сервер + PostgreSQL
+Запуск
+1. Скопировать .env.example в .env и указать адреса сервера.
+2. Запустить сервер: docker compose up --build в папке sudosym.
+3. Собрать и установить приложение: ./gradlew :app:installDebug.
+Для локальной отладки на эмуляторе используется adb reverse tcp:8000 tcp:8000, чтобы приложение видело сервер по localhost.
+Авторы
+- Серiк Тамерлан
+- Ерахмед Ерболат
