@@ -15,7 +15,11 @@ class ChatListAdapter(private val onChatClick: (ChatDto) -> Unit) :
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val chat = getItem(position)
-        holder.binding.chatName.text = chat.name
+        holder.binding.chatName.text = if (chat.botId == null) {
+            chat.name
+        } else {
+            holder.itemView.context.getString(R.string.bot_chat_name, chat.name)
+        }
         holder.binding.root.setOnClickListener { onChatClick(chat) }
     }
 

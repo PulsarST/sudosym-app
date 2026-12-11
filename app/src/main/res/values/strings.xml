@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Sudosym</string>
     <string name="my_bots">Мои боты</string>
+    <string name="bot_chat_name">%1$s · бот</string>
+    <string name="about_app">О приложении</string>
+    <string name="about_app_message">Sudosym — мессенджер для общения в реальном времени. В нём можно создавать чаты, приглашать участников и управлять своими ботами.\n\nРазработчики:\nСерiк Тамерлан\nЕрахмед Ерболат</string>
     <string name="new_bot">Создать бота</string>
     <string name="bot_username">Имя бота</string>
     <string name="show_bot_token">Показать токен</string>

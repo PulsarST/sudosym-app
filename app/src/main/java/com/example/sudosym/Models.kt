@@ -20,7 +20,11 @@ class LoginSessionDto(
 
 data class CreateBotRequest(val username: String)
 class OwnedBotDto(val id: String, val username: String, val token: String)
-data class ChatDto(val id: String, val name: String)
+data class ChatDto(
+    val id: String,
+    val name: String,
+    @SerializedName("bot_id") val botId: String? = null
+)
 data class CreateChatRequest(val name: String)
 data class BotDto(val id: String, val username: String)
 

@@ -12,7 +12,9 @@ import okhttp3.WebSocketListener
 import java.util.concurrent.atomic.AtomicLong
 
 class ChatSocket(
-    chatId: String, userId: String,
+    chatId: String,
+    userId: String,
+    authorization: String?,
     private val onConnected: () -> Unit,
     private val onEvent: (action: String, data: JsonObject?) -> Unit
 ) {
@@ -23,6 +25,7 @@ class ChatSocket(
             .addPathSegment(chatId)
             .addQueryParameter("user_id", userId)
             .build())
+        .apply { if (authorization != null) header("Authorization", authorization) }
         .build()
     private var ws: WebSocket? = null
     private var closed = false

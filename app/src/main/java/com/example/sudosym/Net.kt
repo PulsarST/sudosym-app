@@ -23,7 +23,11 @@ interface Api {
         @Body request: CreateBotRequest
     ): OwnedBotDto
     @GET("users/{id}") suspend fun user(@Path("id") id: String): UserDto
-    @GET("users/{id}/chats") suspend fun myChats(@Path("id") id: String): List<ChatDto>
+    @GET("users/{id}/chats")
+    suspend fun myChats(
+        @Path("id") id: String,
+        @Header("Authorization") authorization: String?
+    ): List<ChatDto>
     @POST("chats/") suspend fun createChat(@Body r: CreateChatRequest): ChatDto
     @POST("chats/{chatId}/users/{userId}")
     suspend fun addUser(@Path("chatId") chatId: String, @Path("userId") userId: String): Response<Unit>
@@ -33,7 +37,8 @@ interface Api {
         @Query("limit") limit: Int,
         @Query("latest") latest: Boolean,
         @Query("after_time") afterTime: String?,
-        @Query("after_id") afterId: String?
+        @Query("after_id") afterId: String?,
+        @Header("Authorization") authorization: String?
     ): List<MessageDto>
     @GET("bots/{id}") suspend fun bot(@Path("id") id: String): BotDto
 

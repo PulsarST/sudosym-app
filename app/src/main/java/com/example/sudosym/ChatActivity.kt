@@ -25,6 +25,8 @@ class ChatActivity : AppCompatActivity() {
     private val names = mutableMapOf<String, String>()
     private var editingId: String? = null
     private lateinit var chatId: String
+    private var botId: String? = null
+    private var authorization: String? = null
     private var historyJob: Job? = null
     private var historyAfterSend: Job? = null
     private var historyAnchor: MessageDto? = null
@@ -41,15 +43,28 @@ class ChatActivity : AppCompatActivity() {
 
         chatId = intent.getStringExtra("chat_id")!!
         title = intent.getStringExtra("chat_name")
+        botId = intent.getStringExtra("bot_id")
         val myId = Session.userId(this)!!
 
         adapter = MessageAdapter(myId, { names[it.ownerId] ?: "…" }, ::showActions)
         b.rvMessages.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         b.rvMessages.adapter = adapter
 
-        socket = ChatSocket(chatId, myId, ::refreshHistory, ::onEvent)
-        socket.connect()
-        refreshHistory()
+        b.btnSend.isEnabled = false
+        lifecycleScope.launch {
+            if (botId != null) {
+                authorization = Session.authorization(this@ChatActivity)
+                if (authorization == null) {
+                    toast(getString(R.string.sign_in_again))
+                    finish()
+                    return@launch
+                }
+            }
+            socket = ChatSocket(chatId, myId, authorization, ::refreshHistory, ::onEvent)
+            socket.connect()
+            refreshHistory()
+            b.btnSend.isEnabled = true
+        }
 
         b.btnSend.setOnClickListener {
             val text = b.etMessage.text.toString().trim()
@@ -86,7 +101,8 @@ class ChatActivity : AppCompatActivity() {
                 val history = mutableListOf<MessageDto>()
                 do {
                     val page = Net.api.history(
-                        chatId, HISTORY_PAGE_SIZE, latest, anchor?.timeSended, anchor?.id
+                        chatId, HISTORY_PAGE_SIZE, latest, anchor?.timeSended, anchor?.id,
+                        authorization
                     )
                     if (page.isNotEmpty() && page.last().id == anchor?.id) break
                     history += page
@@ -194,10 +210,13 @@ class ChatActivity : AppCompatActivity() {
         if (::socket.isInitialized) socket.connect()
     }
 
-    override fun onDestroy() { socket.close(); super.onDestroy() }
+    override fun onDestroy() {
+        if (::socket.isInitialized) socket.close()
+        super.onDestroy()
+    }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_chat, menu)
+        if (botId == null) menuInflater.inflate(R.menu.menu_chat, menu)
         return true
     }
 

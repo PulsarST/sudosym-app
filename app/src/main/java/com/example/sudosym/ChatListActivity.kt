@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.sudosym.databinding.ActivityChatListBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.isActive
@@ -46,9 +47,10 @@ class ChatListActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 refreshRequests.tryReceive()
+                val authorization = Session.authorization(this@ChatListActivity)
                 var immediate = true
                 while (isActive) {
-                    load(showProgress = immediate)
+                    load(authorization, showProgress = immediate)
                     immediate = withTimeoutOrNull(REFRESH_INTERVAL_MS) {
                         refreshRequests.receive()
                     } != null
@@ -67,6 +69,14 @@ class ChatListActivity : AppCompatActivity() {
             startActivity(Intent(this, BotsActivity::class.java))
             return true
         }
+        if (item.itemId == R.id.action_about) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.about_app)
+                .setMessage(R.string.about_app_message)
+                .setPositiveButton(R.string.close, null)
+                .show()
+            return true
+        }
         if (item.itemId != R.id.action_sign_out) return super.onOptionsItemSelected(item)
         Session.clear(this)
         startActivity(Intent(this, LoginActivity::class.java)
@@ -77,16 +87,17 @@ class ChatListActivity : AppCompatActivity() {
     private fun openChat(chat: ChatDto) {
         startActivity(Intent(this, ChatActivity::class.java)
             .putExtra("chat_id", chat.id)
-            .putExtra("chat_name", chat.name))
+            .putExtra("chat_name", chat.name)
+            .putExtra("bot_id", chat.botId))
     }
 
-    private suspend fun load(showProgress: Boolean) {
+    private suspend fun load(authorization: String?, showProgress: Boolean) {
         if (showProgress && chats.isEmpty()) {
             b.statusPanel.isVisible = false
             b.progress.isVisible = true
         }
         try {
-            val latest = Net.api.myChats(myId)
+            val latest = Net.api.myChats(myId, authorization)
             if (latest != chats) {
                 chats = latest
                 adapter.submitList(latest)
